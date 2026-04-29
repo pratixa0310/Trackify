@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FocusFlow – Smart Productivity Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- ═══════════════════ SIDEBAR ═══════════════════ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <rect x="1" y="1" width="7" height="7" rx="2" fill="currentColor"/>
+            <rect x="10" y="1" width="7" height="7" rx="2" fill="currentColor" opacity="0.5"/>
+            <rect x="1" y="10" width="7" height="7" rx="2" fill="currentColor" opacity="0.5"/>
+            <rect x="10" y="10" width="7" height="7" rx="2" fill="currentColor"/>
+          </svg>
+        </div>
+        <span class="logo-text">Trackify</span>
+      </div>
+      <button class="sidebar-close" id="sidebarClose" aria-label="Close sidebar">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <p class="nav-label">Views</p>
+      <button class="nav-item active" data-filter="all">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="1" y="1" width="5.5" height="5.5" rx="1.5" fill="currentColor"/><rect x="8.5" y="1" width="5.5" height="5.5" rx="1.5" fill="currentColor" opacity="0.5"/><rect x="1" y="8.5" width="5.5" height="5.5" rx="1.5" fill="currentColor" opacity="0.5"/><rect x="8.5" y="8.5" width="5.5" height="5.5" rx="1.5" fill="currentColor"/></svg>
+        All Tasks
+        <span class="nav-badge" id="badge-all">0</span>
+      </button>
+      <button class="nav-item" data-filter="pending">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="7.5" cy="7.5" r="6" stroke="currentColor" stroke-width="1.5"/><path d="M7.5 4.5V7.5L9.5 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Pending
+        <span class="nav-badge" id="badge-pending">0</span>
+      </button>
+      <button class="nav-item" data-filter="completed">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="7.5" cy="7.5" r="6" stroke="currentColor" stroke-width="1.5"/><path d="M5 7.5L7 9.5L10.5 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Completed
+        <span class="nav-badge" id="badge-completed">0</span>
+      </button>
+
+      <p class="nav-label" style="margin-top:1.5rem">Priority</p>
+      <button class="nav-item" data-filter="high">
+        <span class="dot dot-high"></span>High Priority
+      </button>
+      <button class="nav-item" data-filter="medium">
+        <span class="dot dot-medium"></span>Medium Priority
+      </button>
+      <button class="nav-item" data-filter="low">
+        <span class="dot dot-low"></span>Low Priority
+      </button>
+
+      <p class="nav-label" style="margin-top:1.5rem">Category</p>
+      <button class="nav-item" data-filter="work">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="2" y="4" width="11" height="8" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M5 4V3C5 2.44772 5.44772 2 6 2H9C9.55228 2 10 2.44772 10 3V4" stroke="currentColor" stroke-width="1.5"/></svg>
+        Work
+      </button>
+      <button class="nav-item" data-filter="study">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M7.5 2L13 5V10L7.5 13L2 10V5L7.5 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        Study
+      </button>
+      <button class="nav-item" data-filter="personal">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="7.5" cy="5" r="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M2 13C2 10.7909 4.46243 9 7.5 9C10.5376 9 13 10.7909 13 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Personal
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+        <svg class="icon-sun" width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="7.5" cy="7.5" r="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M7.5 1V2.5M7.5 12.5V14M1 7.5H2.5M12.5 7.5H14M3.05 3.05L4.11 4.11M10.89 10.89L11.95 11.95M3.05 11.95L4.11 10.89M10.89 4.11L11.95 3.05" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <svg class="icon-moon" width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M12.5 9.5C11.5 10 10.3 10.3 9 10.3C5.7 10.3 3 7.9 3 4.8C3 3.5 3.5 2.3 4.3 1.5C2.5 2.2 1.2 4 1.2 6.1C1.2 9.1 3.7 11.5 6.8 11.5C9.4 11.5 11.6 9.8 12.5 7.5C12.5 8.2 12.5 8.9 12.5 9.5Z" fill="currentColor"/></svg>
+        <span id="themeLabel">Light Mode</span>
+      </button>
+
+      <button class="export-btn" id="exportBtn">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 10V12H12V10M7 2V8M7 8L4.5 5.5M7 8L9.5 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Export Tasks
+      </button>
+    </div>
+  </aside>
+
+  <!-- ═══════════════════ MAIN ═══════════════════ -->
+  <div class="main-wrapper">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" id="hamburger" aria-label="Open sidebar">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 4H14M2 8H14M2 12H14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+        <div class="breadcrumb">
+          <span id="currentView">All Tasks</span>
+        </div>
+      </div>
+      <div class="topbar-center">
+        <div class="search-wrap">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="6" cy="6" r="4.5" stroke="currentColor" stroke-width="1.5"/><path d="M9.5 9.5L12.5 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <input type="text" id="searchInput" class="search-input" placeholder="Search tasks…" autocomplete="off" />
+          <kbd class="search-shortcut">⌘K</kbd>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="clock-wrap">
+          <div class="clock-time" id="clock">--:--:--</div>
+          <div class="clock-date" id="clockDate">---</div>
+        </div>
+        <button class="add-task-btn" id="openModal">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 2V12M2 7H12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          New Task
+        </button>
+      </div>
+    </header>
+
+    <!-- STATS ROW -->
+    <section class="stats-row" id="statsRow">
+      <div class="stat-card" id="statTotal">
+        <div class="stat-icon stat-icon-blue">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="5" height="5" rx="1.5" fill="currentColor"/><rect x="9" y="2" width="5" height="5" rx="1.5" fill="currentColor" opacity="0.5"/><rect x="2" y="9" width="5" height="5" rx="1.5" fill="currentColor" opacity="0.5"/><rect x="9" y="9" width="5" height="5" rx="1.5" fill="currentColor"/></svg>
+        </div>
+        <div class="stat-body">
+          <span class="stat-value" id="statTotalVal">0</span>
+          <span class="stat-label">Total Tasks</span>
+        </div>
+      </div>
+      <div class="stat-card" id="statCompleted">
+        <div class="stat-icon stat-icon-green">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 8L7 9.5L10.5 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="stat-body">
+          <span class="stat-value" id="statCompletedVal">0</span>
+          <span class="stat-label">Completed</span>
+        </div>
+      </div>
+      <div class="stat-card" id="statPending">
+        <div class="stat-icon stat-icon-amber">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/><path d="M8 5V8L10 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="stat-body">
+          <span class="stat-value" id="statPendingVal">0</span>
+          <span class="stat-label">Pending</span>
+        </div>
+      </div>
+      <div class="stat-card stat-card-score" id="statScore">
+        <div class="stat-icon stat-icon-purple">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 13L6 8L9 10L12 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="stat-body">
+          <span class="stat-value" id="statScoreVal">0%</span>
+          <span class="stat-label">Productivity</span>
+        </div>
+        <div class="score-bar-wrap">
+          <div class="score-bar-track">
+            <div class="score-bar-fill" id="scoreBarFill"></div>
+          </div>
+          <span class="score-bar-pct" id="scoreBarPct">0%</span>
+        </div>
+      </div>
+      <div class="stat-card stat-card-streak">
+        <div class="stat-icon stat-icon-red">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2C8 2 11 5 11 8C11 9.7 9.7 11 8 11C6.3 11 5 9.7 5 8C5 6.3 6 5 6 5C6 5 5.5 7 7 7.5C7.5 6 8 4 8 2Z" fill="currentColor" opacity="0.8"/></svg>
+        </div>
+        <div class="stat-body">
+          <span class="stat-value" id="streakVal">0</span>
+          <span class="stat-label">Day Streak 🔥</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTENT GRID -->
+    <div class="content-grid">
+
+      <!-- TASK LIST -->
+      <section class="task-section glass-card">
+        <div class="section-header">
+          <h2 class="section-title" id="taskSectionTitle">All Tasks</h2>
+          <div class="filter-chips">
+            <button class="chip active" data-priority="">All</button>
+            <button class="chip chip-high" data-priority="high">High</button>
+            <button class="chip chip-medium" data-priority="medium">Med</button>
+            <button class="chip chip-low" data-priority="low">Low</button>
+          </div>
+        </div>
+        <div id="taskList" class="task-list"></div>
+        <div class="empty-state" id="emptyState" style="display:none">
+          <div class="empty-icon">
+            <svg width="40" height="40" viewBox="0 0 40 40" fill="none"><rect x="8" y="10" width="24" height="22" rx="3" stroke="currentColor" stroke-width="1.5" opacity="0.3"/><path d="M14 18H26M14 23H22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.4"/><path d="M24 6V14M20 10H28" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <p class="empty-title">No tasks here</p>
+          <p class="empty-sub">Click <strong>New Task</strong> to get started</p>
+        </div>
+      </section>
+
+      <!-- CHARTS -->
+      <aside class="charts-aside">
+        <div class="glass-card chart-card">
+          <h3 class="chart-title">Progress Overview</h3>
+          <div class="chart-wrap">
+            <canvas id="doughnutChart"></canvas>
+            <div class="chart-center-label">
+              <span id="chartCenterPct">0%</span>
+              <span>done</span>
+            </div>
+          </div>
+          <div class="chart-legend">
+            <div class="legend-item"><span class="legend-dot legend-completed"></span>Completed</div>
+            <div class="legend-item"><span class="legend-dot legend-pending"></span>Pending</div>
+          </div>
+        </div>
+
+        <div class="glass-card chart-card">
+          <h3 class="chart-title">By Category</h3>
+          <div class="chart-wrap-bar">
+            <canvas id="barChart"></canvas>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ MODAL ═══════════════════ -->
+  <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">New Task</h2>
+        <button class="modal-close" id="closeModal" aria-label="Close modal">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editTaskId" />
+
+        <div class="field-group">
+          <label class="field-label" for="taskTitle">Task Title *</label>
+          <input type="text" id="taskTitle" class="field-input" placeholder="e.g. Finish the quarterly report…" maxlength="120" autocomplete="off" />
+          <span class="char-count"><span id="charCount">0</span>/120</span>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label class="field-label" for="taskPriority">Priority</label>
+            <select id="taskPriority" class="field-select">
+              <option value="high">🔴 High</option>
+              <option value="medium" selected>🟡 Medium</option>
+              <option value="low">🟢 Low</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="taskCategory">Category</label>
+            <select id="taskCategory" class="field-select">
+              <option value="work">💼 Work</option>
+              <option value="study">📚 Study</option>
+              <option value="personal">👤 Personal</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="taskDeadline">Deadline</label>
+          <input type="date" id="taskDeadline" class="field-input field-date" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="taskNotes">Notes (optional)</label>
+          <textarea id="taskNotes" class="field-textarea" placeholder="Any extra details…" rows="3"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" id="cancelModal">Cancel</button>
+        <button class="btn-primary" id="saveTask">Save Task</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFICATION TOAST -->
+  <div class="toast-stack" id="toastStack"></div>
+
+  <!-- KEYBOARD SHORTCUTS HINT -->
+  <div class="shortcuts-hint" id="shortcutsHint" style="display:none">
+    <div class="shortcuts-inner">
+      <h4>Keyboard Shortcuts</h4>
+      <div class="shortcut-row"><kbd>N</kbd><span>New task</span></div>
+      <div class="shortcut-row"><kbd>⌘K</kbd><span>Search</span></div>
+      <div class="shortcut-row"><kbd>D</kbd><span>Toggle dark mode</span></div>
+      <div class="shortcut-row"><kbd>E</kbd><span>Export tasks</span></div>
+      <div class="shortcut-row"><kbd>?</kbd><span>Show shortcuts</span></div>
+      <div class="shortcut-row"><kbd>Esc</kbd><span>Close / cancel</span></div>
+      <button class="btn-ghost" id="closeShortcuts">Close</button>
+    </div>
+  </div>
+  <div class="shortcuts-overlay" id="shortcutsOverlay" style="display:none"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
